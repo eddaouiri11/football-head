@@ -12,121 +12,179 @@
 <style>
 :root{color-scheme:dark;font-family:Inter,"Trebuchet MS",Arial,sans-serif;background:#07122b;color:#f5f8ff}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -15%,#294e83 0,#101e3b 42%,#060b19 100%);padding:clamp(18px,4vw,48px)}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -12%,#284d80 0,#101e3b 42%,#060b19 100%);padding:clamp(16px,4vw,46px)}
 a{color:inherit}
-.wrap{width:min(1080px,100%);margin:auto}
-.nav{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:clamp(30px,7vw,70px)}
-.brand{font-weight:900;letter-spacing:.08em;color:#ffe46b;text-decoration:none}
-.nav a:last-child{color:#b6d8ff;text-decoration:none}
-.hero{text-align:center;margin:0 auto 38px;max-width:760px}
-.eyebrow{text-transform:uppercase;letter-spacing:.18em;font-size:12px;color:#83c8ff;font-weight:800}
-h1{font-size:clamp(38px,8vw,76px);font-style:italic;line-height:.98;color:#ffe46b;text-shadow:0 5px 0 #793814,0 0 34px #ffc73840;margin:14px 0}
-.lead{color:#c7d5ec;line-height:1.65;font-size:clamp(15px,2vw,18px)}
-.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
-.card{display:flex;flex-direction:column;align-items:flex-start;min-height:350px;padding:24px;border:1px solid #8bbdff52;border-radius:22px;background:linear-gradient(145deg,#142848ee,#0a1429f5);box-shadow:0 18px 50px #0005,inset 0 1px #ffffff18}
-.platform{display:grid;place-items:center;width:54px;height:54px;border-radius:16px;background:linear-gradient(145deg,#ffc944,#ef6c22);color:#24170b;font-size:24px;font-weight:900;box-shadow:0 5px 0 #813c16}
-h2{margin:22px 0 8px;font-size:24px}
-.desc{min-height:52px;margin:0;color:#c3d0e5;line-height:1.55}
-.file{margin:20px 0 16px;padding:9px 11px;border-radius:9px;background:#060d1c;color:#a7caff;font:12px/1.4 ui-monospace,Consolas,monospace}
-.install{display:block;width:100%;margin-top:auto;border:1px solid #adcfff;border-radius:12px;padding:13px 16px;background:linear-gradient(#388de7,#174c9d);color:#fff;font:inherit;font-size:15px;font-weight:800;text-align:center;cursor:pointer;box-shadow:0 4px 0 #0c2a59;transition:filter .15s,transform .15s}
-.install:hover{filter:brightness(1.13)}.install:active{transform:translateY(2px)}
-.status{margin:12px 0 0;color:#abc8ea;font-size:13px;line-height:1.5}
-.notice{margin-top:24px;padding:20px 22px;border:1px solid #83bdff4f;border-radius:16px;background:#0d1b33cc;color:#c8d7ee;line-height:1.65}
-.notice strong{color:#ffe08a}
-.footer{display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;margin-top:30px;color:#8093b2;font-size:13px}
-.modal{position:fixed;z-index:5;inset:0;display:none;place-items:center;padding:18px;background:#020716d9}
-.modal.open{display:grid}
-.dialog{width:min(480px,100%);padding:25px;border:1px solid #8bbdff66;border-radius:20px;background:linear-gradient(145deg,#142848,#08142b);box-shadow:0 24px 80px #000b}
-.dialog h2{margin:0 0 14px}.dialog ol{padding-left:24px;color:#d4e2f7;line-height:1.8}
-.dialog p{color:#afc1dc;line-height:1.55}.dialog button{display:block;margin:18px 0 0 auto;padding:10px 22px;border:1px solid #ffeaaa;border-radius:11px;background:#d98212;color:white;font:inherit;font-weight:800;cursor:pointer}
-@media(max-width:780px){.cards{grid-template-columns:1fr}.card{min-height:0}.desc{min-height:0}.nav{margin-bottom:38px}}
+button{font:inherit;color:inherit;cursor:pointer}
+.wrap{width:min(1120px,100%);margin:auto}
+.nav{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:44px}
+.brand{font-weight:900;letter-spacing:.1em;color:#ffe46b;text-decoration:none}
+.nav>a:last-child{color:#b9d8ff;text-decoration:none}
+.hero{display:grid;grid-template-columns:1.1fr .9fr;align-items:center;gap:32px;margin-bottom:42px}
+.eyebrow{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#83c8ff;font-weight:900}
+h1{margin:13px 0;font-size:clamp(42px,8vw,84px);line-height:.94;font-style:italic;color:#ffe46b;text-shadow:0 5px 0 #793814,0 0 34px #ffc73840}
+.lead{max-width:600px;color:#c7d5ec;line-height:1.7;font-size:clamp(15px,2vw,18px)}
+.hero-cta{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin-top:22px}
+.button{border:1px solid #a4d2ff;border-radius:13px;padding:13px 19px;background:linear-gradient(#388de7,#174c9d);font-weight:900;box-shadow:0 4px 0 #0c2a59;transition:filter .15s,transform .15s}
+.button:hover{filter:brightness(1.13)}.button:active{transform:translateY(2px)}
+.button.primary{border-color:#fff0ae;background:linear-gradient(#ffc02e,#e56a0a);box-shadow:0 4px 0 #813c16;color:#271707}
+.hero-note{color:#9db3d0;font-size:13px;line-height:1.5}
+.preview{position:relative;min-height:290px;padding:18px;border:1px solid #9ecbff4a;border-radius:24px;background:linear-gradient(145deg,#152b4deb,#071327f5);box-shadow:0 26px 70px #0007,inset 0 1px #ffffff1c;overflow:hidden}
+.preview:before{position:absolute;content:"";inset:0;background:radial-gradient(circle at 50% 0,#51bfff20,transparent 60%);pointer-events:none}
+.scorebar{position:relative;display:flex;justify-content:space-between;align-items:center;padding:12px 15px;border:1px solid #ffffff2d;border-radius:15px;background:#071529d9}
+.team{color:#e8f4ff;font-size:11px;font-weight:900;letter-spacing:.1em}.score{font-size:27px;font-weight:1000;color:#ffe46b}.timer{color:#98cfff;font:900 11px ui-monospace,Consolas,monospace}
+.pitch{position:relative;height:175px;margin-top:13px;border:1px solid #c1edff8c;border-radius:14px;background:repeating-linear-gradient(90deg,#259447 0 54px,#21853e 54px 108px);overflow:hidden}
+.pitch:before{position:absolute;content:"";inset:10px 12px;border:1px solid #fff9;border-radius:9px}
+.pitch:after{position:absolute;content:"";width:74px;height:74px;left:calc(50% - 37px);top:50px;border:1px solid #fff9;border-radius:50%}
+.player-dot,.ball-dot{position:absolute;z-index:1;width:24px;height:24px;border:2px solid #fff;border-radius:50%;box-shadow:0 5px 13px #07132988}
+.player-dot.one{left:25%;top:62%;background:#ff564e}.player-dot.two{right:24%;top:39%;background:#51aaff}.ball-dot{left:50%;top:44%;width:13px;height:13px;background:#fff}
+.preview-caption{position:relative;margin:12px 0 0;color:#9eb6d5;font-size:12px;text-align:center}
+.section-title{display:flex;justify-content:space-between;align-items:end;gap:14px;margin:48px 0 18px}
+.section-title h2{margin:0;font-size:clamp(24px,4vw,34px)}.section-title p{max-width:520px;margin:0;color:#9fb5d3;line-height:1.5}
+.platforms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
+.platform-card,.feature,.changelog{border:1px solid #8bbdff52;border-radius:19px;background:linear-gradient(145deg,#142848ee,#0a1429f5);box-shadow:0 16px 42px #0004,inset 0 1px #ffffff18}
+.platform-card{display:flex;flex-direction:column;min-height:286px;padding:21px}
+.platform-icon{display:grid;place-items:center;width:45px;height:45px;border-radius:14px;background:linear-gradient(145deg,#ffc944,#ef6c22);color:#24170b;font-weight:1000}
+.platform-card h3{margin:18px 0 8px;font-size:23px}.platform-card p{margin:0 0 12px;color:#c3d0e5;line-height:1.55;font-size:14px}
+.platform-card .status{margin:12px 0 0;color:#93aac8;font-size:12px;line-height:1.5}
+.platform-card .button{width:100%;margin-top:auto}
+.platform-card .button:disabled{opacity:.6;cursor:default}
+.features{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.feature{padding:19px}.feature b{display:block;margin-bottom:7px;color:#ffe08a}.feature p{margin:0;color:#b9c9e0;line-height:1.55;font-size:14px}
+.changelog{display:grid;grid-template-columns:160px 1fr;gap:20px;padding:20px}
+.version{color:#89caff;font-size:12px;font-weight:900;letter-spacing:.12em}.changelog h3{margin:0 0 8px}.changelog ul{margin:0;padding-left:20px;color:#b9c9e0;line-height:1.8}
+.footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;margin-top:36px;color:#8295b2;font-size:13px}
+.modal{position:fixed;z-index:10;inset:0;display:none;place-items:center;padding:18px;background:#020716dd}
+.modal.open{display:grid}.dialog{width:min(480px,100%);padding:24px;border:1px solid #8bbdff72;border-radius:20px;background:linear-gradient(145deg,#142848,#08142b);box-shadow:0 24px 80px #000b}
+.dialog h2{margin:0 0 12px;color:#ffe46b}.dialog p,.dialog li{color:#d2e2f7;line-height:1.7}.dialog ol{padding-left:24px}.dialog .button{display:block;margin:18px 0 0 auto}
+.required{display:none;margin:0 0 24px;padding:14px 17px;border:1px solid #ffc45c66;border-radius:14px;background:#38250899;color:#ffebbb;line-height:1.55}
+.required.show{display:block}
+.loading-screen{position:fixed;z-index:50;inset:0;display:grid;place-items:center;padding:20px;background:radial-gradient(ellipse at 50% 20%,#182e50f7,#040914fa);transition:opacity .25s}
+.loading-screen[hidden]{display:none}.loading-card{width:min(480px,100%);padding:30px;border:1px solid #a9d5ff55;border-radius:22px;background:linear-gradient(145deg,#152b4df5,#071328f8);box-shadow:0 24px 90px #000b}
+.loading-kicker{font-size:11px;letter-spacing:.2em;color:#88caff;font-weight:900}.loading-card h2{margin:10px 0;color:#ffe46b;font-size:clamp(25px,7vw,38px);font-style:italic}
+.loading-track{height:9px;margin:20px 0 13px;overflow:hidden;border:1px solid #7ca9d544;border-radius:20px;background:#050b19}.loading-fill{width:0;height:100%;border-radius:inherit;background:linear-gradient(90deg,#46b8ff,#ffe46b);transition:width .25s}
+.loading-step{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid #ffffff12;color:#8ea5c3;font-size:13px}.loading-step.active{color:#eaf5ff}.loading-step.done{color:#79e5b0}
+@media(max-width:780px){.hero{grid-template-columns:1fr}.preview{min-height:265px}.platforms,.features{grid-template-columns:1fr}.platform-card{min-height:0}.platform-card .button{margin-top:14px}.section-title{display:block}.section-title p{margin-top:7px}.changelog{grid-template-columns:1fr;gap:8px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}
 </style>
 </head>
 <body>
-<main class="wrap">
- <nav class="nav" aria-label="Main navigation">
-  <a class="brand" href="./index.html">HEAD FOOTBALL ARENA</a>
-  <a href="./index.html">Back to game</a>
- </nav>
+<main class="wrap" id="app" hidden>
+ <nav class="nav" aria-label="Main navigation"><a class="brand" href="./index.html">HEAD FOOTBALL ARENA</a><a href="./index.html">Back to game</a></nav>
+ <p class="required" id="required-note">Install the app, then launch it from your home screen or app menu to enter the arena.</p>
  <header class="hero">
-  <div class="eyebrow">Installable web app</div>
-  <h1>Take the arena with you</h1>
-  <p class="lead">Install the same lightweight, responsive game directly from your browser. No separate APK, EXE, or IPA package is required.</p>
+  <div>
+   <div class="eyebrow">Arcade football · Built for the touchline</div>
+   <h1>Make the<br>arena yours.</h1>
+   <p class="lead">A lightweight head-football matchday experience with quick games, custom touch controls, online rooms, and a career that travels with your device.</p>
+   <div class="hero-cta"><button class="button primary" id="hero-install" type="button">Install for this device</button><span class="hero-note" id="install-status">Choose your platform below for the right install steps.</span></div>
+  </div>
+  <div class="preview" aria-label="Illustrative preview of the game scoreboard and pitch">
+   <div class="scorebar"><span class="team">HEAD ARENA</span><span class="score">2 : 1</span><span class="timer">00:38</span></div>
+   <div class="pitch"><i class="player-dot one"></i><i class="player-dot two"></i><i class="ball-dot"></i></div>
+   <p class="preview-caption">Matchday preview · adaptive broadcast HUD</p>
+  </div>
  </header>
- <section class="cards" aria-label="Install on your platform">
-  <article class="card">
-   <div class="platform" aria-hidden="true">A</div>
-   <h2>Android</h2>
-   <p class="desc">Install Head Football Arena as a fullscreen home-screen app.</p>
-   <div class="file">Android browser install</div>
-   <button class="install" id="install-android" type="button">Install on Android</button>
-   <p class="status">If the install prompt is unavailable: open this page in Chrome, tap the menu, then choose <strong>Add to Home screen</strong> or <strong>Install app</strong>.</p>
-  </article>
-  <article class="card">
-   <div class="platform" aria-hidden="true">PC</div>
-   <h2>Windows PC</h2>
-   <p class="desc">Install a lightweight desktop app from a supported browser.</p>
-   <div class="file">Windows browser install</div>
-   <button class="install" id="install-windows" type="button">Install on Windows</button>
-   <p class="status">If no prompt appears in Edge or Chrome, use the install icon in the address bar or the browser menu's <strong>Install app</strong> option.</p>
-  </article>
-  <article class="card">
-   <div class="platform" aria-hidden="true">iOS</div>
-   <h2>iPhone / iOS</h2>
-   <p class="desc">Add the web app to your Home Screen using Safari.</p>
-   <div class="file">Safari · Add to Home Screen</div>
-   <button class="install" id="install-ios" type="button">Show iPhone instructions</button>
-   <p class="status">iOS uses Safari's built-in Add to Home Screen flow for web apps.</p>
-  </article>
+ <section aria-labelledby="install-heading">
+  <div class="section-title"><h2 id="install-heading">Install on your platform</h2><p>The same app adapts to touch screens and keyboard play. Installation is handled by your browser.</p></div>
+  <div class="platforms">
+   <article class="platform-card">
+    <div class="platform-icon" aria-hidden="true">A</div><h3>Android</h3>
+    <p>Install a fullscreen app from Chrome. Your home-screen icon opens straight into the arena.</p>
+    <button class="button" id="install-android" type="button">Install on Android</button>
+    <p class="status">If the prompt is unavailable, use Chrome's menu → <strong>Install app</strong> or <strong>Add to Home screen</strong>.</p>
+   </article>
+   <article class="platform-card">
+    <div class="platform-icon" aria-hidden="true">PC</div><h3>Windows PC</h3>
+    <p>Add the game to your desktop or Start menu from Microsoft Edge or Google Chrome.</p>
+    <button class="button" id="install-windows" type="button">Install on Windows</button>
+    <p class="status">Use the install icon in the address bar, or choose <strong>Install app</strong> from the browser menu.</p>
+   </article>
+   <article class="platform-card">
+    <div class="platform-icon" aria-hidden="true">iOS</div><h3>iPhone / iPad</h3>
+    <p>Install from Safari using Apple's Add to Home Screen flow.</p>
+    <button class="button" id="install-ios" type="button">iPhone install guide</button>
+    <p class="status">Open this page in Safari. Home-screen apps launch in standalone mode.</p>
+   </article>
+  </div>
  </section>
- <aside class="notice">
-  <strong>One PWA, three platforms.</strong>
-  Android, Windows, and iPhone install this website as a web app from the browser. GitHub Pages serves the same game files and does not compile native binaries.
- </aside>
+ <section aria-labelledby="features-heading">
+  <div class="section-title"><h2 id="features-heading">Inside the arena</h2><p>Designed to feel immediate on mobile, with room for a real match HUD on desktop.</p></div>
+  <div class="features">
+   <article class="feature"><b>Matchday game plan</b><p>Pick a starting striker, rotate substitutes, and set a defensive, balanced, or attacking mentality.</p></article>
+   <article class="feature"><b>Made for your hands</b><p>Separate movement arrows, sprint and action buttons, plus a layout editor for size, position, and opacity.</p></article>
+   <article class="feature"><b>Online or offline</b><p>Play against the bot without a connection, or sign in with your game username to use rooms and matchmaking.</p></article>
+  </div>
+ </section>
+ <section class="changelog" aria-labelledby="changes-heading">
+  <div><div class="version">MATCHDAY UPDATE</div><h3 id="changes-heading">What's new</h3></div>
+  <ul><li>Broadcast-style score, stamina, power, and momentum HUD.</li><li>Career ratings, match form, mentality choices, and season league fixtures.</li><li>Faster page startup with install-mode checks and offline app-shell caching.</li></ul>
+ </section>
  <footer class="footer"><span>Head Football Arena</span><span>Android · Windows · iPhone</span></footer>
 </main>
 <div class="modal" id="install-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
- <section class="dialog">
-  <h2 id="modal-title">Install Head Football Arena</h2>
-  <div id="modal-content"></div>
-  <button id="close-modal" type="button">Got it</button>
- </section>
+ <section class="dialog"><h2 id="modal-title">Install Head Football Arena</h2><div id="modal-content"></div><button class="button" id="close-modal" type="button">Got it</button></section>
+</div>
+<div class="loading-screen" id="loading-screen" role="status" aria-live="polite">
+ <section class="loading-card"><div class="loading-kicker">HEAD FOOTBALL ARENA · MATCHDAY</div><h2 id="loading-title">Checking the app shell</h2><div class="loading-track"><div class="loading-fill" id="loading-fill"></div></div><div id="loading-steps"></div></section>
 </div>
 <script>
 'use strict';
-let installPrompt=null;
+const app=document.getElementById('app'),screen=document.getElementById('loading-screen');
+const title=document.getElementById('loading-title'),fill=document.getElementById('loading-fill'),steps=document.getElementById('loading-steps');
 const modal=document.getElementById('install-modal'),modalTitle=document.getElementById('modal-title'),modalContent=document.getElementById('modal-content');
+let installPrompt=null;
 window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();installPrompt=event});
-window.addEventListener('appinstalled',()=>{installPrompt=null;showMessage('Installed','Head Football Arena has been added to this device.')});
-function showMessage(title,html){
- modalTitle.textContent=title;modalContent.innerHTML=html;modal.classList.add('open');
+window.addEventListener('appinstalled',()=>{installPrompt=null;document.getElementById('install-status').textContent='Installed. Launch the app from your home screen or app menu.'});
+const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+function showMessage(name,paragraphs){
+ modalTitle.textContent=name;modalContent.replaceChildren();
+ paragraphs.forEach((text,index)=>{const node=document.createElement(index===0?'p':'p');node.textContent=text;modalContent.appendChild(node)});
+ modal.classList.add('open');
 }
-function showBrowserSteps(platform){
- if(platform==='android'){
-  showMessage('Install on Android','<p>Open this page in Chrome, then:</p><ol><li>Tap the three-dot menu.</li><li>Choose <strong>Add to Home screen</strong> or <strong>Install app</strong>.</li><li>Confirm the install prompt.</li></ol>');
- }else{
-  showMessage('Install on Windows','<p>In Edge or Chrome:</p><ol><li>Look for the install icon at the right side of the address bar.</li><li>Or open the browser menu and choose <strong>Install app</strong>.</li><li>Confirm to add the game to your desktop or Start menu.</li></ol>');
- }
+function showGuide(platform){
+ modalTitle.textContent=platform==='ios'?'Add to Home Screen on iPhone':`Install on ${platform==='android'?'Android':'Windows'}`;
+ modalContent.replaceChildren();
+ const intro=document.createElement('p'),list=document.createElement('ol');
+ const content=platform==='ios'?['Open this page in Safari.','Tap Share (the square with an upward arrow).','Choose Add to Home Screen, then tap Add.']:platform==='android'?['Open this page in Chrome.','Open the three-dot menu.','Choose Install app or Add to Home screen, then confirm.']:['In Edge or Chrome, use the install icon in the address bar.','Or open the browser menu and choose Install app.','Confirm to add the game to your desktop or Start menu.'];
+ intro.textContent=platform==='ios'?'On your iPhone:':'In your browser:';
+ content.forEach(text=>{const item=document.createElement('li');item.textContent=text;list.appendChild(item)});
+ modalContent.append(intro,list);modal.classList.add('open');
 }
-async function installFromBrowser(platform){
+async function install(platform){
+ if(platform==='ios'){showGuide('ios');return}
  if(installPrompt){
-  const promptEvent=installPrompt;installPrompt=null;
-  await promptEvent.prompt();
-  const result=await promptEvent.userChoice;
-  if(result.outcome==='accepted')showMessage('Installing',"Follow your browser's confirmation to finish installing the game.");
+  const prompt=installPrompt;installPrompt=null;
+  try{await prompt.prompt();const result=await prompt.userChoice;
+   if(result.outcome==='accepted')document.getElementById('install-status').textContent='Confirm the browser prompt to finish installation.';
+   else showGuide(platform);
+  }catch(error){console.error('Install prompt failed',error);document.getElementById('install-status').textContent='Your browser could not open the install prompt. Use the browser menu instructions below.';showGuide(platform)}
   return;
  }
- showBrowserSteps(platform);
+ showGuide(platform);
 }
-document.getElementById('install-android').addEventListener('click',()=>installFromBrowser('android'));
-document.getElementById('install-windows').addEventListener('click',()=>installFromBrowser('windows'));
-document.getElementById('install-ios').addEventListener('click',()=>{
- showMessage('Add to Home Screen on iPhone','<p>Open this page in <strong>Safari</strong>, then:</p><ol><li>Tap the <strong>Share</strong> button (the square with an upward arrow).</li><li>Scroll the share sheet and tap <strong>Add to Home Screen</strong>.</li><li>Choose a name if you like, then tap <strong>Add</strong>.</li></ol>');
+document.getElementById('install-android').addEventListener('click',()=>install('android'));
+document.getElementById('install-windows').addEventListener('click',()=>install('windows'));
+document.getElementById('install-ios').addEventListener('click',()=>install('ios'));
+document.getElementById('hero-install').addEventListener('click',()=>{
+ const ua=navigator.userAgent;
+ install(/iPhone|iPad|iPod/i.test(ua)?'ios':/Android/i.test(ua)?'android':'windows');
 });
 document.getElementById('close-modal').addEventListener('click',()=>modal.classList.remove('open'));
 modal.addEventListener('click',event=>{if(event.target===modal)modal.classList.remove('open')});
 document.addEventListener('keydown',event=>{if(event.key==='Escape')modal.classList.remove('open')});
-if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(error=>console.warn('Offline app setup unavailable',error));
+async function boot(){
+ const labels=['Checking assets','Initializing app shell','Preparing install options'];
+ for(let i=0;i<labels.length;i++){
+  const row=document.createElement('div');row.className='loading-step'+(i===0?' active':'');row.textContent=labels[i];steps.appendChild(row);
+  fill.style.width=((i+1)/labels.length*80+10)+'%';title.textContent=labels[i];await wait(150);
+  row.className='loading-step done';row.append(document.createTextNode(' ✓'));
+ }
+ if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(error=>console.warn('Offline app setup unavailable',error));
+ if(new URLSearchParams(location.search).get('installRequired')==='1')document.getElementById('required-note').classList.add('show');
+ if(matchMedia('(display-mode: standalone)').matches||navigator.standalone===true)document.getElementById('install-status').textContent='Already running as an installed app.';
+ fill.style.width='100%';await wait(120);screen.hidden=true;app.hidden=false;
+}
+boot().catch(error=>{console.error('Install center failed to initialize',error);title.textContent='Install center unavailable';fill.style.width='100%'});
 </script>
 </body>
 </html>

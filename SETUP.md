@@ -17,9 +17,13 @@ Publish the repository's root folder with GitHub Pages. The game is served over 
 
 The game's **Settings → Custom Controls** editor saves button positions, size, and opacity on the current device. When signed in, that safe layout preference is also synced to the player's own profile.
 
-`download.html` provides browser install flows for Android, Windows, and iPhone. `manifest.json`, the icons, and `sw.js` make the game installable as a PWA on HTTPS hosting (including GitHub Pages). iPhone installation uses Safari's Share → Add to Home Screen flow.
+The game now requires standalone app mode: opening `index.html` in a regular browser tab redirects to `download.html`. Install the PWA on Android/Windows, or use Safari's **Share → Add to Home Screen** flow on iPhone, then launch it from its home-screen/app icon. A website cannot force the browser to install itself; the platform install UI remains under browser control.
 
-`admin-dashboard.html` has a client-side code gate and uses the signed-in game's Firebase session. That gate is only a UI lock, not secret authorization. The dashboard therefore shows only the data permitted to the signed-in user by the Realtime Database rules; it does not bypass those rules or provide privileged moderation actions.
+`download.html` provides the install flows and app preview for Android, Windows, and iPhone. `manifest.json`, the icons, and `sw.js` make the game installable as a PWA on HTTPS hosting (including GitHub Pages).
+
+The pre-match screen offers a starting striker/substitute rotation and defensive, balanced, or attacking mentality. Sprint and power shots use stamina; halftime restores stamina. Career form, match ratings, and league/cup progress are stored locally; career fields sync to the signed-in player's own profile node.
+
+`admin-dashboard.html` has a client-side code gate and uses the signed-in game's Firebase session. The code can be changed in the dashboard's local settings; that change applies only in that browser. Both the code gate and its hash are public client code, not server-secret security. Preload/cache buttons operate on the current device and can send a reload message to other open game tabs. The dashboard shows only data permitted to the signed-in user by the Realtime Database rules; it does not bypass those rules or provide privileged moderation actions.
 
 ## Important limitations
 

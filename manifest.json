@@ -1,8 +1,8 @@
 {
-  "id": "./index.html",
+  "id": "./",
   "name": "Head Football Arena",
   "short_name": "Head Arena",
-  "description": "A fast arcade head-football game. Play online or challenge the bots.",
+  "description": "A fast arcade head-football app with quick matches, online rooms, and a career season.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

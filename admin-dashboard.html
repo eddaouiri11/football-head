@@ -37,6 +37,19 @@ h2{margin:0 0 14px}
 .notice strong{color:#ffe08a}
 .blocked{padding:12px;border:1px dashed #ffffff2d;border-radius:12px;color:#a8b7cc;line-height:1.55}
 .status-line{font-size:13px;color:#9ac7ff}
+.utility-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:15px;margin:18px 0}.utility-grid[hidden]{display:none}
+.utility-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.utility-actions button{font-size:13px}
+.cache-list{max-height:190px;overflow:auto;margin-top:12px;color:#b9c9e0;font:12px/1.6 ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+.settings-form{display:grid;gap:9px;margin-top:12px}
+.settings-form input{width:100%;padding:10px;border:1px solid #4c76aa;border-radius:9px;background:#071329;color:#fff}
+.diagnostics{display:grid;gap:8px}.diagnostic{display:flex;justify-content:space-between;gap:12px;padding:9px 11px;border-radius:10px;background:#ffffff0b;color:#c4d6ed;font-size:13px}
+.admin-loading{position:fixed;z-index:100;inset:0;display:grid;place-items:center;padding:18px;background:radial-gradient(ellipse at 50% 15%,#294e83,#050a17 70%)}
+.admin-loading[hidden]{display:none}.admin-loading section{width:min(480px,100%);padding:28px;border:1px solid #91c8ff60;border-radius:22px;background:linear-gradient(145deg,#142848,#071327);box-shadow:0 24px 80px #000a}
+.admin-loading h2{margin:10px 0;color:#ffe46b;font-size:clamp(25px,7vw,38px);font-style:italic}
+.loading-track{height:9px;margin:19px 0 12px;overflow:hidden;border-radius:20px;background:#040a17}.loading-fill{height:100%;width:0;background:linear-gradient(90deg,#46b8ff,#ffe46b);transition:width .25s}
+.loading-step{padding:7px 0;border-bottom:1px solid #ffffff12;color:#96abc7;font-size:13px}.loading-step.active{color:#f4f8ff}.loading-step.done{color:#79e5b0}
+@media(max-width:900px){.utility-grid{grid-template-columns:1fr}}
 @media(max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.columns{grid-template-columns:1fr}}
 @media(max-width:480px){body{padding:14px}.panel,.tile{padding:16px}.grid{gap:9px}.metric{font-size:28px}}
 </style>
@@ -47,7 +60,7 @@ h2{margin:0 0 14px}
   <a class="brand" href="./index.html">HEAD FOOTBALL ARENA</a>
   <a href="./index.html">Back to game</a>
  </nav>
- <section class="panel gate" id="code-gate">
+ <section class="panel gate" id="code-gate" hidden>
   <p class="status-line">PRIVATE GAME TOOLS</p>
   <h1>Admin access</h1>
   <p>Enter the access code to open the dashboard.</p>
@@ -63,6 +76,31 @@ h2{margin:0 0 14px}
    <h1>Admin dashboard</h1>
    <p class="muted" id="auth-status">Checking signed-in game account…</p>
   </header>
+  <section class="utility-grid" id="local-tools" hidden>
+   <article class="panel">
+    <h2>Preload & cache control</h2>
+    <p class="muted">Manage this app's offline shell and send a reload signal to other open game tabs on this origin.</p>
+    <div class="utility-actions">
+     <button id="preload-assets" type="button">Preload app assets</button>
+     <button id="refresh-cache" type="button">Inspect cache</button>
+     <button id="clear-cache" type="button">Clear app cache</button>
+     <button id="force-update" type="button">Update & reload clients</button>
+    </div>
+    <div class="cache-list" id="cache-details" aria-live="polite"></div>
+    <p class="error" id="cache-status" role="status"></p>
+   </article>
+   <article class="panel">
+    <h2>Local dashboard settings</h2>
+    <p class="muted">Change the access code stored in this browser. It is only a client-side UI lock, not server authentication.</p>
+    <form class="settings-form" id="code-change-form">
+     <input id="current-code" type="password" autocomplete="current-password" placeholder="Current access code" required>
+     <input id="new-code" type="password" autocomplete="new-password" placeholder="New access code (8+ characters)" minlength="8" required>
+     <input id="confirm-code" type="password" autocomplete="new-password" placeholder="Confirm new access code" minlength="8" required>
+     <button type="submit">Update local access code</button>
+    </form>
+    <p class="error" id="settings-error" role="alert"></p>
+   </article>
+  </section>
   <section class="panel auth-panel" id="auth-panel" hidden>
    <h2>Sign in to permitted Firebase data</h2>
    <p class="muted">Use your existing game username and password. This does not grant extra database privileges.</p>
@@ -100,21 +138,39 @@ h2{margin:0 0 14px}
      <div id="my-stats" class="blocked">Loading your permitted profile…</div>
     </article>
     <article class="panel">
-     <h2>Management permissions</h2>
-     <div class="blocked">Current Realtime Database rules do not authorize global user/room reads, announcements, bans, kicks, or account resets. Those controls are intentionally unavailable here; a client-side code only unlocks this page UI.</div>
+     <h2>Live diagnostics & permissions</h2>
+     <div class="diagnostics"><div class="diagnostic"><span>Firebase session</span><strong id="diag-auth">Checking</strong></div><div class="diagnostic"><span>Realtime Database</span><strong id="diag-db">Waiting</strong></div><div class="diagnostic"><span>Service worker</span><strong id="diag-sw">Checking</strong></div></div>
+     <div class="blocked" style="margin-top:12px">The current rules allow authenticated online/queue reads and your own profile/room access only. They do not grant global user or room reads, announcements, bans, kicks, resets, or moderation writes. No privileged controls are shown.</div>
     </article>
+   </section>
+   <section class="panel" style="margin-top:16px">
+    <h2>My active room</h2>
+    <div id="my-room" class="blocked">Waiting for your permitted presence record…</div>
    </section>
    <aside class="notice"><strong>Client-side lock limitation.</strong> The code check is bundled with this static page and is not server-secret security. Firebase still enforces its published rules. This page only shows records your signed-in game account is currently allowed to read.</aside>
   </div>
  </section>
 </main>
+<div class="admin-loading" id="admin-loading" role="status" aria-live="polite">
+ <section><div class="status-line">HEAD FOOTBALL ARENA · CONTROL CENTER</div><h2 id="admin-loading-title">Checking the app shell</h2><div class="loading-track"><div class="loading-fill" id="admin-loading-fill"></div></div><div id="admin-loading-steps"></div></section>
+</div>
 <script type="module">
 'use strict';
-import { initializeApp, getApps } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
-import { getAuth, setPersistence, browserLocalPersistence, onAuthStateChanged, signInWithEmailAndPassword, signOut } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
-import { getDatabase, ref, get, onValue, off } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js';
+let initializeApp,getApps,getAuth,setPersistence,browserLocalPersistence,onAuthStateChanged,signInWithEmailAndPassword,signOut;
+let getDatabase,ref,get,onValue,off;
+try{
+ const [appSDK,authSDK,databaseSDK]=await Promise.all([
+  import('https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js'),
+  import('https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js'),
+  import('https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js')
+ ]);
+ ({initializeApp,getApps}=appSDK);
+ ({getAuth,setPersistence,browserLocalPersistence,onAuthStateChanged,signInWithEmailAndPassword,signOut}=authSDK);
+ ({getDatabase,ref,get,onValue,off}=databaseSDK);
+}catch(error){console.warn('Firebase SDK unavailable; local cache tools remain available',error)}
 
 const ACCESS_CODE_SHA256='a106ca368959f7a3b54da0fc1fb3839b099299260ca29fdfd377555f2eb158fb';
+const LOCAL_ACCESS_KEY='hfaAdminAccessHash';
 const firebaseConfig={
  apiKey:'AIzaSyAVoP7bX_Baejw7mIg9R07H7AFUYPeEW0A',
  authDomain:'patchisi-online-game.firebaseapp.com',
@@ -127,17 +183,25 @@ const firebaseConfig={
 };
 const gate=document.getElementById('code-gate'),dashboard=document.getElementById('dashboard');
 const authPanel=document.getElementById('auth-panel'),content=document.getElementById('admin-content');
-let auth=null,database=null,activeUid=null,unsubscribeOnline=null,unsubscribeQueue=null,onlineData={},queueData={};
+let auth=null,database=null,activeUid=null,unsubscribeOnline=null,unsubscribeQueue=null,unsubscribePresence=null,unsubscribeRoom=null,activeRoomId=null,onlineData={},queueData={};
 const asText=value=>String(value??'');
 
 document.getElementById('code-form').addEventListener('submit',async event=>{
  event.preventDefault();
- const input=document.getElementById('access-code'),error=document.getElementById('code-error');
+ const input=document.getElementById('access-code'),error=document.getElementById('code-error'),submit=event.submitter;
+ if(submit)submit.disabled=true;
  const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(input.value));
  const digest=Array.from(new Uint8Array(bytes),byte=>byte.toString(16).padStart(2,'0')).join('');
- if(digest!==ACCESS_CODE_SHA256){error.textContent='Access code not accepted.';input.value='';return}
- gate.hidden=true;dashboard.hidden=false;
- await initializeDashboard();
+ let configuredHash;
+ try{configuredHash=localStorage.getItem(LOCAL_ACCESS_KEY)||ACCESS_CODE_SHA256}
+ catch(storageError){error.textContent='Local browser storage is unavailable. Enable site storage to continue.';if(submit)submit.disabled=false;return}
+ if(digest!==configuredHash){error.textContent='Access code not accepted.';input.value='';if(submit)submit.disabled=false;return}
+ error.textContent='';input.value='';gate.hidden=true;dashboard.hidden=false;
+ await adminLoadingSequence('Opening the control center',async()=>{
+  await initializeDashboard();document.getElementById('local-tools').hidden=false;
+  await refreshCacheStatus();
+ });
+ if(submit)submit.disabled=false;
 });
 
 async function initializeDashboard(){
@@ -156,16 +220,34 @@ async function initializeDashboard(){
 function cleanupListeners(){
  if(unsubscribeOnline){unsubscribeOnline();unsubscribeOnline=null}
  if(unsubscribeQueue){unsubscribeQueue();unsubscribeQueue=null}
+ if(unsubscribePresence){unsubscribePresence();unsubscribePresence=null}
+ if(unsubscribeRoom){unsubscribeRoom();unsubscribeRoom=null}
+ activeRoomId=null;
 }
 function startListeners(uid){
  cleanupListeners();
  const onlineRef=ref(database,'onlinePlayers'),queueRef=ref(database,'matchmaking/waitingPlayers');
- unsubscribeOnline=onValue(onlineRef,snapshot=>{onlineData=snapshot.val()||{};renderSummary()},error=>showDatabaseError(error));
+ unsubscribeOnline=onValue(onlineRef,snapshot=>{onlineData=snapshot.val()||{};renderSummary();document.getElementById('diag-db').textContent='Live updates active'},error=>showDatabaseError(error));
  unsubscribeQueue=onValue(queueRef,snapshot=>{queueData=snapshot.val()||{};renderSummary()},error=>showDatabaseError(error));
+ unsubscribePresence=onValue(ref(database,`onlinePlayers/${uid}`),snapshot=>{
+  const presence=snapshot.val()||{},roomId=presence.roomId;
+  if(!roomId||roomId==='searching'){if(unsubscribeRoom){unsubscribeRoom();unsubscribeRoom=null}activeRoomId=null;renderMyRoom(presence,null);return}
+  if(roomId===activeRoomId)return;
+  if(unsubscribeRoom)unsubscribeRoom();
+  activeRoomId=roomId;
+  unsubscribeRoom=onValue(ref(database,`rooms/${roomId}`),roomSnapshot=>renderMyRoom(presence,roomSnapshot.val()),error=>{document.getElementById('my-room').textContent='Your room could not be read: '+error.message});
+ },error=>{document.getElementById('my-room').textContent='Presence read denied: '+error.message});
  get(ref(database,`users/${uid}`)).then(snapshot=>{
   const profile=snapshot.val();
-  document.getElementById('my-stats').textContent=profile?`Wins ${profile.wins||0} · Losses ${profile.losses||0} · Matches ${profile.totalMatches||0} · Best score ${profile.bestScore||0}`:'Your profile is not available.';
+  document.getElementById('my-stats').textContent=profile?`Wins ${profile.wins||0} · Losses ${profile.losses||0} · Matches ${profile.totalMatches||0} · Goals ${profile.goals||0} · Assists ${profile.assists||0} · Clean sheets ${profile.cleanSheets||0} · Best score ${profile.bestScore||0} · Form ${profile.formHistory||'—'}`:'Your profile is not available.';
  }).catch(error=>{document.getElementById('my-stats').textContent='Profile read denied: '+error.message});
+}
+function renderMyRoom(presence,room){
+ const target=document.getElementById('my-room');
+ if(!presence.roomId||presence.roomId==='searching'){target.textContent=presence.status==='searching'?'You are searching for a match.':'You are not currently in a room.';return}
+ if(!room){target.textContent='Your active room record is not available under the current rules.';return}
+ const names=Object.values(room.players||{}).map(player=>player.username||'Player').join(' · ')||'No roster';
+ target.textContent=`Room ${room.roomCode||'—'} · ${room.status||'unknown'} · ${names}`;
 }
 function renderSummary(){
  const online=Object.entries(onlineData||{}),queue=Object.entries(queueData||{});
@@ -179,6 +261,7 @@ function renderSummary(){
  renderList('online-list',online.map(([uid,p])=>({name:p.username||'Player',detail:uid,status:p.status||'online'})),'No players are online.');
  renderList('queue-list',queue.map(([uid,p])=>({name:p.username||'Player',detail:uid,status:p.status||'waiting'})),'No players are waiting.');
  document.getElementById('live-status').textContent='Realtime Database connected · Live updates active';
+ document.getElementById('diag-db').textContent='Connected';
 }
 function renderList(id,items,empty){
  const list=document.getElementById(id);list.replaceChildren();
@@ -192,12 +275,81 @@ function renderList(id,items,empty){
 }
 function showDatabaseError(error){
  document.getElementById('live-status').textContent='Realtime Database access denied: '+error.message;
+ document.getElementById('diag-db').textContent='Read failed';
  document.getElementById('online-list').textContent='Could not read online players.';
  document.getElementById('queue-list').textContent='Could not read matchmaking queue.';
 }
+async function adminLoadingSequence(label,action){
+ const screen=document.getElementById('admin-loading'),heading=document.getElementById('admin-loading-title');
+ const fill=document.getElementById('admin-loading-fill'),rows=document.getElementById('admin-loading-steps');
+ const items=['Checking assets','Initializing dashboard','Syncing permitted data'];
+ heading.textContent=label;fill.style.width='4%';rows.replaceChildren();screen.hidden=false;
+ for(let i=0;i<items.length;i++){
+  const row=document.createElement('div');row.className='loading-step active';row.textContent=items[i];rows.appendChild(row);
+  fill.style.width=((i+1)/items.length*84+8)+'%';await new Promise(resolve=>setTimeout(resolve,130));
+  row.className='loading-step done';row.append(document.createTextNode(' ✓'));
+ }
+ fill.style.width='100%';
+ try{await action()}catch(error){screen.hidden=true;throw error}
+ screen.hidden=true;
+}
+async function hashCode(value){
+ const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value));
+ return Array.from(new Uint8Array(bytes),byte=>byte.toString(16).padStart(2,'0')).join('');
+}
+async function requestWorker(type){
+ if(!('serviceWorker' in navigator))throw new Error('Service workers are not available in this browser.');
+ const registration=await navigator.serviceWorker.ready,worker=navigator.serviceWorker.controller||registration.active;
+ if(!worker)throw new Error('The app service worker is not active yet. Reload the page and try again.');
+ const channel=new MessageChannel();
+ return new Promise((resolve,reject)=>{
+  const timeout=setTimeout(()=>{channel.port1.close();reject(new Error('The service worker did not respond.'))},10000);
+  channel.port1.onmessage=event=>{clearTimeout(timeout);channel.port1.close();if(event.data?.ok)resolve(event.data);else reject(new Error(event.data?.error||'The service worker operation failed.'))};
+  worker.postMessage({type},[channel.port2]);
+ });
+}
+async function refreshCacheStatus(){
+ const status=document.getElementById('cache-status'),details=document.getElementById('cache-details');
+ status.textContent='Inspecting local caches…';
+ try{
+  const result=await requestWorker('CACHE_STATUS');
+  details.textContent=result.caches?.length?result.caches.map(cache=>`${cache.name} · ${cache.entries} assets\n${(cache.assets||[]).map(url=>{const parsed=new URL(url);return`  ${parsed.host}${parsed.pathname}`}).join('\n')}`).join('\n\n'):'No app assets are cached.';
+  status.textContent=`Cache inspected · ${result.totalEntries||0} cached responses`;
+ }catch(error){status.textContent=error.message;details.textContent=''}
+}
+document.getElementById('preload-assets').addEventListener('click',async()=>{
+ const status=document.getElementById('cache-status');status.textContent='Preloading app shell and Firebase modules…';
+ try{const result=await requestWorker('PRELOAD_ASSETS');status.textContent=`Preload complete · ${result.cached||0} resources ready`;await refreshCacheStatus()}
+ catch(error){status.textContent=error.message}
+});
+document.getElementById('refresh-cache').addEventListener('click',refreshCacheStatus);
+document.getElementById('clear-cache').addEventListener('click',async()=>{
+ if(!confirm('Clear cached game files on this device? The service worker will recreate its app shell on the next visit.'))return;
+ const status=document.getElementById('cache-status');status.textContent='Clearing app caches…';
+ try{await requestWorker('CLEAR_CACHE');status.textContent='App caches cleared.';await refreshCacheStatus()}
+ catch(error){status.textContent=error.message}
+});
+document.getElementById('force-update').addEventListener('click',async()=>{
+ const status=document.getElementById('cache-status');status.textContent='Checking for an update and notifying other open game tabs…';
+ try{const result=await requestWorker('FORCE_UPDATE');status.textContent=`Update check complete · ${result.notified||0} other client(s) were notified.`}
+ catch(error){status.textContent=error.message}
+});
+document.getElementById('code-change-form').addEventListener('submit',async event=>{
+ event.preventDefault();
+ const current=document.getElementById('current-code'),next=document.getElementById('new-code'),confirmField=document.getElementById('confirm-code'),status=document.getElementById('settings-error');
+ status.textContent='';
+ try{
+  const configured=localStorage.getItem(LOCAL_ACCESS_KEY)||ACCESS_CODE_SHA256;
+  if(await hashCode(current.value)!==configured)throw new Error('Current access code was not accepted.');
+  if(next.value.length<8)throw new Error('Use at least 8 characters for the new access code.');
+  if(next.value!==confirmField.value)throw new Error('The new access codes do not match.');
+  localStorage.setItem(LOCAL_ACCESS_KEY,await hashCode(next.value));
+  event.target.reset();status.textContent='Access code updated for this browser. It is not changed for other players or devices.';
+ }catch(error){status.textContent=error.message}
+});
 document.getElementById('auth-form').addEventListener('submit',async event=>{
  event.preventDefault();
- const username=document.getElementById('username').value.trim().toLowerCase();
+ const username=document.getElementById('username').value.trim().toLowerCase().normalize('NFKC');
  const password=document.getElementById('password').value;
  const email=`${username}@players.headfootball.local`;
  const error=document.getElementById('auth-error');error.textContent='';
@@ -212,7 +364,10 @@ document.getElementById('refresh').addEventListener('click',async()=>{
   onlineData=onlineSnap.val()||{};queueData=queueSnap.val()||{};renderSummary();
  }catch(error){showDatabaseError(error)}
 });
-if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(error=>console.warn('Offline app setup unavailable',error));
+if('serviceWorker' in navigator){
+ navigator.serviceWorker.register('./sw.js').then(()=>{document.getElementById('diag-sw').textContent='Registered'}).catch(error=>{document.getElementById('diag-sw').textContent='Unavailable';console.warn('Offline app setup unavailable',error)});
+}else document.getElementById('diag-sw').textContent='Unsupported';
+adminLoadingSequence('Preparing admin access',async()=>{}).then(()=>{gate.hidden=false}).catch(error=>{console.error('Admin access page failed to initialize',error);document.getElementById('code-error').textContent='Could not prepare the access screen. Reload this page.';gate.hidden=false});
 </script>
 </body>
 </html>

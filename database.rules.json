@@ -22,6 +22,9 @@
         "selectedPower": {
           ".validate": "newData.isString() && newData.val().length <= 20"
         },
+        "mentality": {
+          ".validate": "newData.isString() && (newData.val() === 'defensive' || newData.val() === 'balanced' || newData.val() === 'attacking')"
+        },
         "avatar": {
           ".validate": "newData.isString() && newData.val().length <= 100"
         },
@@ -65,6 +68,12 @@
               "y": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 88" },
               "$other": { ".validate": false }
             },
+            "sprint": {
+              ".validate": "newData.hasChildren(['x', 'y'])",
+              "x": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 92" },
+              "y": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 88" },
+              "$other": { ".validate": false }
+            },
             "$other": { ".validate": false }
           },
           "$other": { ".validate": false }
@@ -80,6 +89,30 @@
         },
         "bestScore": {
           ".validate": "newData.isNumber() && newData.val() >= 0"
+        },
+        "goals": {
+          ".validate": "newData.isNumber() && newData.val() >= 0"
+        },
+        "assists": {
+          ".validate": "newData.isNumber() && newData.val() >= 0"
+        },
+        "shots": {
+          ".validate": "newData.isNumber() && newData.val() >= 0"
+        },
+        "cleanSheets": {
+          ".validate": "newData.isNumber() && newData.val() >= 0"
+        },
+        "winStreak": {
+          ".validate": "newData.isNumber() && newData.val() >= 0"
+        },
+        "bestWinStreak": {
+          ".validate": "newData.isNumber() && newData.val() >= 0"
+        },
+        "formHistory": {
+          ".validate": "newData.isString() && newData.val().length <= 10 && newData.val().matches(/^[WDL]*$/)"
+        },
+        "lastMatchRating": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 10"
         },
         "createdAt": {
           ".validate": "newData.isNumber()"
@@ -253,6 +286,9 @@
               },
               "speed": {
                 ".validate": "newData.isNumber() || !newData.exists()"
+              },
+              "stamina": {
+                ".validate": "(newData.isNumber() && newData.val() >= 0 && newData.val() <= 100) || !newData.exists()"
               }
             }
           },
