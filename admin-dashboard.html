@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07122b">
+<title>Admin Dashboard | Head Football Arena</title>
+<link rel="manifest" href="./manifest.json">
+<style>
+:root{color-scheme:dark;font-family:Inter,"Trebuchet MS",Arial,sans-serif;background:#07122b;color:#f5f8ff}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -15%,#294e83 0,#101e3b 42%,#060b19 100%);padding:clamp(18px,4vw,42px)}
+button,input{font:inherit}
+button{border:1px solid #a4d2ff;border-radius:12px;padding:11px 16px;background:linear-gradient(#388de7,#174c9d);color:#fff;font-weight:800;cursor:pointer}
+button:disabled{opacity:.45;cursor:not-allowed}
+a{color:#b9d9ff}
+.wrap{width:min(1120px,100%);margin:auto}
+.nav{display:flex;justify-content:space-between;gap:15px;align-items:center;margin-bottom:28px}
+.brand{color:#ffe46b;font-weight:900;letter-spacing:.08em;text-decoration:none}
+h1{font-size:clamp(30px,6vw,52px);margin:12px 0;color:#ffe46b;text-shadow:0 4px 0 #793814}
+h2{margin:0 0 14px}
+.panel,.tile{border:1px solid #8bbdff52;border-radius:20px;background:linear-gradient(145deg,#142848ee,#0a1429f5);box-shadow:0 18px 50px #0005,inset 0 1px #ffffff18;padding:24px}
+.gate{width:min(430px,100%);margin:12vh auto 0;text-align:center}
+.gate p,.muted{color:#b9c9e0;line-height:1.6}
+.code-input,.auth-input{display:block;width:100%;margin:12px 0;padding:13px 14px;border:1px solid #79aee8;border-radius:11px;background:#071329;color:white}
+.error{min-height:1.4em;color:#ff9b9b}
+.dashboard[hidden],.gate[hidden],.auth-panel[hidden]{display:none}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:14px 0 20px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:16px}
+.tile{min-height:118px;padding:18px}
+.metric{display:block;margin-top:8px;font-size:34px;font-weight:900;color:#ffe46b}
+.columns{display:grid;grid-template-columns:1.25fr 1fr;gap:16px}
+.list{display:grid;gap:8px;max-height:380px;overflow:auto}
+.item{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:11px 12px;border-radius:11px;background:#ffffff0c;border:1px solid #ffffff12}
+.tag{font-size:12px;padding:5px 8px;border-radius:20px;background:#173b63;color:#c9e5ff;white-space:nowrap}
+.notice{margin-top:16px;border:1px solid #eeb9544f;border-radius:15px;background:#33230d85;padding:16px 18px;color:#e8d8b6;line-height:1.6}
+.notice strong{color:#ffe08a}
+.blocked{padding:12px;border:1px dashed #ffffff2d;border-radius:12px;color:#a8b7cc;line-height:1.55}
+.status-line{font-size:13px;color:#9ac7ff}
+@media(max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.columns{grid-template-columns:1fr}}
+@media(max-width:480px){body{padding:14px}.panel,.tile{padding:16px}.grid{gap:9px}.metric{font-size:28px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+ <nav class="nav" aria-label="Main navigation">
+  <a class="brand" href="./index.html">HEAD FOOTBALL ARENA</a>
+  <a href="./index.html">Back to game</a>
+ </nav>
+ <section class="panel gate" id="code-gate">
+  <p class="status-line">PRIVATE GAME TOOLS</p>
+  <h1>Admin access</h1>
+  <p>Enter the access code to open the dashboard.</p>
+  <form id="code-form">
+   <input class="code-input" id="access-code" type="password" autocomplete="current-password" aria-label="Access code" required>
+   <button type="submit">Unlock dashboard</button>
+  </form>
+  <p class="error" id="code-error" role="alert"></p>
+ </section>
+ <section class="dashboard" id="dashboard" hidden>
+  <header>
+   <p class="status-line">HEAD FOOTBALL ARENA · LIVE MONITOR</p>
+   <h1>Admin dashboard</h1>
+   <p class="muted" id="auth-status">Checking signed-in game account…</p>
+  </header>
+  <section class="panel auth-panel" id="auth-panel" hidden>
+   <h2>Sign in to permitted Firebase data</h2>
+   <p class="muted">Use your existing game username and password. This does not grant extra database privileges.</p>
+   <form id="auth-form">
+    <input class="auth-input" id="username" autocomplete="username" placeholder="Username" maxlength="20" required>
+    <input class="auth-input" id="password" type="password" autocomplete="current-password" placeholder="Password" required>
+    <button type="submit">Sign in</button>
+   </form>
+   <p class="error" id="auth-error" role="alert"></p>
+  </section>
+  <div id="admin-content" hidden>
+   <div class="toolbar">
+    <span class="status-line" id="live-status">Connecting to Realtime Database…</span>
+    <div><button id="refresh" type="button">Refresh</button> <button id="signout" type="button">Sign out</button></div>
+   </div>
+   <section class="grid" aria-label="Live summary">
+    <article class="tile">Online players<span class="metric" id="online-count">—</span></article>
+    <article class="tile">Searching<span class="metric" id="searching-count">—</span></article>
+    <article class="tile">Players in matches<span class="metric" id="playing-count">—</span></article>
+    <article class="tile">Active room estimate<span class="metric" id="room-count">—</span></article>
+   </section>
+   <section class="columns">
+    <article class="panel">
+     <h2>Online players</h2>
+     <div class="list" id="online-list"><p class="muted">Waiting for database access…</p></div>
+    </article>
+    <article class="panel">
+     <h2>Matchmaking queue</h2>
+     <div class="list" id="queue-list"><p class="muted">Waiting for database access…</p></div>
+    </article>
+   </section>
+   <section class="columns" style="margin-top:16px">
+    <article class="panel">
+     <h2>My account statistics</h2>
+     <div id="my-stats" class="blocked">Loading your permitted profile…</div>
+    </article>
+    <article class="panel">
+     <h2>Management permissions</h2>
+     <div class="blocked">Current Realtime Database rules do not authorize global user/room reads, announcements, bans, kicks, or account resets. Those controls are intentionally unavailable here; a client-side code only unlocks this page UI.</div>
+    </article>
+   </section>
+   <aside class="notice"><strong>Client-side lock limitation.</strong> The code check is bundled with this static page and is not server-secret security. Firebase still enforces its published rules. This page only shows records your signed-in game account is currently allowed to read.</aside>
+  </div>
+ </section>
+</main>
+<script type="module">
+'use strict';
+import { initializeApp, getApps } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
+import { getAuth, setPersistence, browserLocalPersistence, onAuthStateChanged, signInWithEmailAndPassword, signOut } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
+import { getDatabase, ref, get, onValue, off } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js';
+
+const ACCESS_CODE_SHA256='a106ca368959f7a3b54da0fc1fb3839b099299260ca29fdfd377555f2eb158fb';
+const firebaseConfig={
+ apiKey:'AIzaSyAVoP7bX_Baejw7mIg9R07H7AFUYPeEW0A',
+ authDomain:'patchisi-online-game.firebaseapp.com',
+ databaseURL:'https://patchisi-online-game-default-rtdb.firebaseio.com',
+ projectId:'patchisi-online-game',
+ storageBucket:'patchisi-online-game.firebasestorage.app',
+ messagingSenderId:'505649893262',
+ appId:'1:505649893262:web:616a91f0359b7ddd099edf',
+ measurementId:'G-V4CEPP768E'
+};
+const gate=document.getElementById('code-gate'),dashboard=document.getElementById('dashboard');
+const authPanel=document.getElementById('auth-panel'),content=document.getElementById('admin-content');
+let auth=null,database=null,activeUid=null,unsubscribeOnline=null,unsubscribeQueue=null,onlineData={},queueData={};
+const asText=value=>String(value??'');
+
+document.getElementById('code-form').addEventListener('submit',async event=>{
+ event.preventDefault();
+ const input=document.getElementById('access-code'),error=document.getElementById('code-error');
+ const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(input.value));
+ const digest=Array.from(new Uint8Array(bytes),byte=>byte.toString(16).padStart(2,'0')).join('');
+ if(digest!==ACCESS_CODE_SHA256){error.textContent='Access code not accepted.';input.value='';return}
+ gate.hidden=true;dashboard.hidden=false;
+ await initializeDashboard();
+});
+
+async function initializeDashboard(){
+ try{
+  const app=getApps().length?getApps()[0]:initializeApp(firebaseConfig);
+  auth=getAuth(app);database=getDatabase(app);await setPersistence(auth,browserLocalPersistence);
+  onAuthStateChanged(auth,user=>{
+   if(!user){cleanupListeners();activeUid=null;authPanel.hidden=false;content.hidden=true;document.getElementById('auth-status').textContent='Sign in with a game account to read data permitted by the current rules.';return}
+   activeUid=user.uid;authPanel.hidden=true;content.hidden=false;
+   document.getElementById('auth-status').textContent='Signed in as '+(user.displayName||'player');
+   startListeners(user.uid);
+  });
+ }catch(error){document.getElementById('auth-status').textContent='Firebase initialization failed: '+error.message}
+}
+
+function cleanupListeners(){
+ if(unsubscribeOnline){unsubscribeOnline();unsubscribeOnline=null}
+ if(unsubscribeQueue){unsubscribeQueue();unsubscribeQueue=null}
+}
+function startListeners(uid){
+ cleanupListeners();
+ const onlineRef=ref(database,'onlinePlayers'),queueRef=ref(database,'matchmaking/waitingPlayers');
+ unsubscribeOnline=onValue(onlineRef,snapshot=>{onlineData=snapshot.val()||{};renderSummary()},error=>showDatabaseError(error));
+ unsubscribeQueue=onValue(queueRef,snapshot=>{queueData=snapshot.val()||{};renderSummary()},error=>showDatabaseError(error));
+ get(ref(database,`users/${uid}`)).then(snapshot=>{
+  const profile=snapshot.val();
+  document.getElementById('my-stats').textContent=profile?`Wins ${profile.wins||0} · Losses ${profile.losses||0} · Matches ${profile.totalMatches||0} · Best score ${profile.bestScore||0}`:'Your profile is not available.';
+ }).catch(error=>{document.getElementById('my-stats').textContent='Profile read denied: '+error.message});
+}
+function renderSummary(){
+ const online=Object.entries(onlineData||{}),queue=Object.entries(queueData||{});
+ const searching=online.filter(([,p])=>p.status==='searching').length;
+ const playing=online.filter(([,p])=>p.status==='in_match').length;
+ const roomIds=new Set(online.map(([,p])=>p.roomId).filter(Boolean));
+ document.getElementById('online-count').textContent=online.length;
+ document.getElementById('searching-count').textContent=searching;
+ document.getElementById('playing-count').textContent=playing;
+ document.getElementById('room-count').textContent=roomIds.size;
+ renderList('online-list',online.map(([uid,p])=>({name:p.username||'Player',detail:uid,status:p.status||'online'})),'No players are online.');
+ renderList('queue-list',queue.map(([uid,p])=>({name:p.username||'Player',detail:uid,status:p.status||'waiting'})),'No players are waiting.');
+ document.getElementById('live-status').textContent='Realtime Database connected · Live updates active';
+}
+function renderList(id,items,empty){
+ const list=document.getElementById(id);list.replaceChildren();
+ if(!items.length){const p=document.createElement('p');p.className='muted';p.textContent=empty;list.appendChild(p);return}
+ for(const item of items){
+  const row=document.createElement('div');row.className='item';
+  const label=document.createElement('span');label.textContent=asText(item.name)+' · '+asText(item.detail);
+  const state=document.createElement('span');state.className='tag';state.textContent=asText(item.status);
+  row.append(label,state);list.appendChild(row);
+ }
+}
+function showDatabaseError(error){
+ document.getElementById('live-status').textContent='Realtime Database access denied: '+error.message;
+ document.getElementById('online-list').textContent='Could not read online players.';
+ document.getElementById('queue-list').textContent='Could not read matchmaking queue.';
+}
+document.getElementById('auth-form').addEventListener('submit',async event=>{
+ event.preventDefault();
+ const username=document.getElementById('username').value.trim().toLowerCase();
+ const password=document.getElementById('password').value;
+ const email=`${username}@players.headfootball.local`;
+ const error=document.getElementById('auth-error');error.textContent='';
+ try{await signInWithEmailAndPassword(auth,email,password);document.getElementById('password').value=''}
+ catch(e){error.textContent=e.code==='auth/network-request-failed'?'Could not connect. Check your internet connection.':'Sign-in failed. Check your username and password.'}
+});
+document.getElementById('signout').addEventListener('click',()=>signOut(auth).catch(error=>showDatabaseError(error)));
+document.getElementById('refresh').addEventListener('click',async()=>{
+ if(!activeUid)return;
+ try{
+  const[onlineSnap,queueSnap]=await Promise.all([get(ref(database,'onlinePlayers')),get(ref(database,'matchmaking/waitingPlayers'))]);
+  onlineData=onlineSnap.val()||{};queueData=queueSnap.val()||{};renderSummary();
+ }catch(error){showDatabaseError(error)}
+});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(error=>console.warn('Offline app setup unavailable',error));
+</script>
+</body>
+</html>

@@ -25,6 +25,50 @@
         "avatar": {
           ".validate": "newData.isString() && newData.val().length <= 100"
         },
+        "controlPrefs": {
+          ".validate": "newData.hasChildren(['size', 'opacity', 'positions'])",
+          "size": {
+            ".validate": "newData.isNumber() && newData.val() >= 52 && newData.val() <= 110"
+          },
+          "opacity": {
+            ".validate": "newData.isNumber() && newData.val() >= 0.35 && newData.val() <= 1"
+          },
+          "positions": {
+            ".validate": "newData.hasChildren(['left', 'right', 'jump', 'kick', 'power'])",
+            "left": {
+              ".validate": "newData.hasChildren(['x', 'y'])",
+              "x": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 92" },
+              "y": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 88" },
+              "$other": { ".validate": false }
+            },
+            "right": {
+              ".validate": "newData.hasChildren(['x', 'y'])",
+              "x": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 92" },
+              "y": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 88" },
+              "$other": { ".validate": false }
+            },
+            "jump": {
+              ".validate": "newData.hasChildren(['x', 'y'])",
+              "x": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 92" },
+              "y": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 88" },
+              "$other": { ".validate": false }
+            },
+            "kick": {
+              ".validate": "newData.hasChildren(['x', 'y'])",
+              "x": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 92" },
+              "y": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 88" },
+              "$other": { ".validate": false }
+            },
+            "power": {
+              ".validate": "newData.hasChildren(['x', 'y'])",
+              "x": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 92" },
+              "y": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 88" },
+              "$other": { ".validate": false }
+            },
+            "$other": { ".validate": false }
+          },
+          "$other": { ".validate": false }
+        },
         "wins": {
           ".validate": "newData.isNumber() && newData.val() >= 0"
         },

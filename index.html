@@ -1,44 +1,61 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#07122b">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./icons/icon-180.png">
 <title>Head Football Arena</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-tap-highlight-color:transparent}
 body{height:100vh;height:100dvh;overflow:hidden;background:#07122b;color:#fff;font-family:"Arial Rounded MT Bold","Trebuchet MS",system-ui,sans-serif}
 canvas#c{width:100%;height:100%;display:block;object-fit:contain}
-#ui{position:fixed;inset:0;display:flex;overflow:auto;padding:12px;background:#07122bb8}
+#ui{position:fixed;z-index:10;inset:0;display:flex;overflow:auto;padding:12px;background:radial-gradient(ellipse at 50% 20%,#182b50bb,#050a18d9)}
 #ui:empty{display:none}
-.box{margin:auto;width:min(680px,100%);display:flex;flex-direction:column;gap:10px;align-items:center;text-align:center;animation:in .25s}
+.box{margin:auto;width:min(720px,100%);display:flex;flex-direction:column;gap:12px;align-items:center;text-align:center;padding:clamp(18px,3vw,32px);border:1px solid #8bbdff52;border-radius:24px;background:linear-gradient(145deg,#122445eF,#08142bee);box-shadow:0 20px 60px #0008,inset 0 1px #ffffff18;animation:in .25s}
 @keyframes in{from{opacity:0;transform:scale(.92)}}
-h1{font-size:clamp(34px,8vw,62px);font-style:italic;color:#ffd83d;-webkit-text-stroke:2px #8a2c00;text-shadow:0 5px 0 #8a2c00}
+h1{font-size:clamp(34px,8vw,62px);font-style:italic;color:#ffe46b;-webkit-text-stroke:2px #8a2c00;text-shadow:0 5px 0 #8a2c00,0 0 28px #ffc73855}
+h2{font-size:clamp(22px,5vw,34px);letter-spacing:.04em;color:#e8f3ff;text-shadow:0 3px 14px #6fb4ff5c}
 .row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
-button{font:inherit;color:#fff;background:linear-gradient(#2f8cff,#1650b8);border:2px solid #9fd0ff;border-radius:14px;padding:10px 18px;cursor:pointer;box-shadow:0 4px 0 #0a2b66}
+button{font:inherit;color:#fff;background:linear-gradient(180deg,#3d9dff,#1759bc);border:1px solid #a4d2ff;border-radius:14px;padding:10px 18px;cursor:pointer;box-shadow:0 4px 0 #0a2b66,0 8px 20px #0611267a;transition:filter .15s,transform .15s}
+button:hover{filter:brightness(1.12)}
 button:active{transform:translateY(3px);box-shadow:none}
+button:disabled{opacity:.48;cursor:not-allowed;filter:grayscale(.35)}
 button.sel,.big{background:linear-gradient(#ffc02e,#f06a00);border-color:#ffeaa8;box-shadow:0 4px 0 #8a2c00}
 .big{font-size:24px;padding:12px 50px}
 .card{padding:4px;font-size:12px;width:92px}.card canvas{width:80px;height:90px;display:block}
-.touch{position:fixed;bottom:max(10px,env(safe-area-inset-bottom));display:none;gap:8px;touch-action:none}
-.touch button{width:62px;height:62px;border-radius:50%;padding:0;font-size:22px;opacity:.82;touch-action:none}
-#tl{left:10px}#tr{right:10px}
+.touch{position:fixed;z-index:25;inset:0;display:none;pointer-events:none;touch-action:none}
+.touch button{position:absolute;width:68px;height:68px;padding:0;border-radius:50%;font-size:25px;opacity:.84;pointer-events:auto;touch-action:none;user-select:none;background:linear-gradient(155deg,#eaf6ff,#5795d8 55%,#244d86);border:2px solid #e2f3ff;box-shadow:0 5px 0 #122c52,0 8px 18px #0008,inset 0 0 10px #fff8}
+.touch button[data-k="kick"]{background:linear-gradient(155deg,#fff3a0,#ff9e25 58%,#c3440a);border-color:#fff0ae}
+.touch button[data-k="power"]{background:linear-gradient(155deg,#f1a4ff,#9a40d8 60%,#4b197a);border-color:#f0c8ff}
+body.play.pad #touch-controls,body.custom-controls #touch-controls{display:block}
+body.custom-controls #touch-controls button{outline:2px dashed #fff8;cursor:grab}
+#touch-controls{user-select:none}
 #pz{position:fixed;top:4px;right:4px;display:none;padding:6px 12px}
-body.play.pad .touch{display:flex}body.play #pz{display:block}
-#joystick{position:fixed;left:max(18px,env(safe-area-inset-left));bottom:max(18px,env(safe-area-inset-bottom));width:118px;height:118px;border:3px solid #ffffff55;border-radius:50%;background:#0b163b88;display:none;touch-action:none}
-#stick{position:absolute;width:50px;height:50px;border-radius:50%;left:34px;top:34px;background:linear-gradient(#fff,#aebfff);box-shadow:0 4px 12px #0008}
+body.play #pz{display:block}
 #rotate{position:fixed;inset:0;z-index:1000;display:none;place-items:center;background:#07122bf5;text-align:center}
 #rotate div{font-size:26px}.network-off{color:#ffb4b4}.status-dot{display:inline-block;width:10px;height:10px;border-radius:10px;background:#44d17a;margin-right:6px}
 .room-input{font:inherit;width:min(260px,80vw);padding:12px;border-radius:10px;border:2px solid #9fd0ff;background:#09162f;color:#fff;text-align:center;text-transform:uppercase}
 .auth-tabs{display:flex}.auth-tabs button{min-width:150px}.profile-row{display:grid;grid-template-columns:repeat(2,minmax(160px,1fr));gap:8px;width:min(520px,100%)}
 .profile-row .card-stat{background:#0b1836;border:1px solid #2d62a6;border-radius:12px;padding:12px}
-@media (pointer:coarse){body.play #tl{display:none}body.play #joystick{display:block}#tl button,#tr button{touch-action:none}}
+.editor-range{width:min(420px,88vw);accent-color:#ffc02e}
+.editor-label{display:flex;align-items:center;gap:12px;justify-content:space-between;width:min(480px,92vw);padding:10px 12px;border-radius:12px;background:#ffffff0d}
+@media(max-width:600px){.box{border-radius:18px;padding:18px 12px}.touch button{width:64px;height:64px;font-size:23px}}
 @media (orientation:portrait) and (max-width:900px){#rotate{display:grid}}
 .connection{position:fixed;z-index:20;top:8px;left:8px;padding:7px 10px;border-radius:20px;background:#06102bcc;font-size:13px;display:none}
 body.play.online .connection{display:block}
 </style></head><body>
 <canvas id="c" width="960" height="540"></canvas>
 <button id="pz">⏸</button>
-<div class="touch" id="tl"><button data-k="l">◀</button><button data-k="r">▶</button><button data-k="jump">⤒</button></div>
-<div class="touch" id="tr"><button data-k="kick">⚽</button><button data-k="power">★</button></div>
-<div id="joystick"><div id="stick"></div></div>
+<div class="touch" id="touch-controls">
+ <button data-control="left" data-k="l" aria-label="Move left">◀</button>
+ <button data-control="right" data-k="r" aria-label="Move right">▶</button>
+ <button data-control="jump" data-k="jump" aria-label="Jump">⤒</button>
+ <button data-control="kick" data-k="kick" aria-label="Kick">⚽</button>
+ <button data-control="power" data-k="power" aria-label="Special power">★</button>
+</div>
 <div id="rotate"><div><div style="font-size:72px">↻</div><strong>ROTATE YOUR PHONE</strong><br>This game is designed for landscape mode</div></div>
 <div id="connection" class="connection"><span class="status-dot"></span><span id="connectionText">Connecting...</span></div>
 <div id="ui"></div>
@@ -58,14 +75,26 @@ const POWERS={ice:['❄️','Ice','Freezes the opponent'],fire:['🔥','Fire sho
 // name, sky top, sky bottom, grass, grass stripe, crowd colors
 const STADIUMS=[['Classic','#4fb4ff','#cdeeff','#35a843','#2f983b',['#e53935','#fff','#1e88e5','#ffd54f']],['Night','#030a24','#1d2f66','#1f7a37','#1b6c30',['#90a4ae','#3949ab','#eceff1','#ffca28']],['Ice','#8ed8ff','#eefaff','#bfe9f5','#a9ddee',['#fff','#4fc3f7','#1565c0','#b3e5fc']],['Desert','#ff9a3d','#ffe3a1','#c9a44c','#bd9641',['#8d3b1f','#fff3e0','#ef6c00','#00897b']],['Neon','#12002b','#3b0764','#0c3b4a','#10495a',['#ff2bd6','#2bf0ff','#b6ff2b','#8b5cff']],['World Cup','#1b3a8f','#8fb8ff','#2faa3c','#279534',['#ffd600','#00a651','#fff','#d50000','#2962ff']],['Fire','#1a0500','#a32c00','#3d5c23','#35501e',['#ff6d00','#ffab00','#dd2c00','#4e342e']],['Futuristic','#020617','#155e75','#1e5f74','#1a5266',['#67e8f9','#e0f2fe','#6366f1','#94a3b8']]];
 const LEVELS={easy:{think:.32,err:90,spd:.72,kick:.45,pow:.05},normal:{think:.18,err:45,spd:.88,kick:.7,pow:.18},hard:{think:.09,err:18,spd:1,kick:.9,pow:.45},expert:{think:.04,err:3,spd:1.12,kick:1,pow:.9}};
+const CONTROL_DEFAULTS={size:68,opacity:.85,positions:{left:{x:3,y:79},right:{x:12,y:79},jump:{x:73,y:79},kick:{x:82,y:79},power:{x:82,y:64}}};
+function normalizeControlPrefs(raw){
+ const source=raw&&typeof raw==='object'?raw:{},positions={};
+ for(const[id,base]of Object.entries(CONTROL_DEFAULTS.positions)){
+  const item=source.positions&&source.positions[id]||{};
+  const x=Number(item.x),y=Number(item.y);
+  positions[id]={x:clamp(Number.isFinite(x)?x:base.x,0,92),y:clamp(Number.isFinite(y)?y:base.y,0,88)};
+ }
+ const size=Number(source.size),opacity=Number(source.opacity);
+ return{size:clamp(Number.isFinite(size)?size:CONTROL_DEFAULTS.size,52,110),opacity:clamp(Number.isFinite(opacity)?opacity:CONTROL_DEFAULTS.opacity,.35,1),positions};
+}
 
 class SaveManager{
- static load(){const d={version:2,sound:.7,music:.4,sfxOn:true,musicOn:true,quality:'high',diff:'normal',time:60,pad:'auto',char:0,power:'fire',stadium:0,stats:{played:0,wins:0,losses:0,draws:0,goals:0,shots:0,powers:0,survival:0,cups:0}};
+ static load(){const d={version:3,sound:.7,music:.4,sfxOn:true,musicOn:true,quality:'high',diff:'normal',time:60,pad:'auto',char:0,power:'fire',stadium:0,controlPrefs:CONTROL_DEFAULTS,stats:{played:0,wins:0,losses:0,draws:0,goals:0,shots:0,powers:0,survival:0,cups:0}};
   try{const s=JSON.parse(localStorage.getItem('headArenaV2'))||{};if(s.password||s.email)throw new Error('Sensitive legacy setting');
    return{...d,...s,stats:{...d.stats,...s.stats}}}catch(e){try{localStorage.removeItem('headArenaV2')}catch(_){}return d}}
  static save(){try{localStorage.setItem('headArenaV2',JSON.stringify(S))}catch(e){}}
 }
 const S=SaveManager.load();
+S.controlPrefs=normalizeControlPrefs(S.controlPrefs);
 
 const firebaseConfig={
  apiKey:'AIzaSyAVoP7bX_Baejw7mIg9R07H7AFUYPeEW0A',
@@ -100,7 +129,7 @@ class OnlineService{
   try{
    const reserved=await runTransaction(usernameRef,current=>current===null?uid:current===uid?uid:undefined);
    if(!reserved.committed)throw new Error('Username is already taken');
-   const profile={uid,username:username.trim(),normalizedUsername:normalized,avatar:'default',selectedCharacter:CHARS[S.char][0],selectedPower:S.power,wins:0,losses:0,totalMatches:0,bestScore:0,createdAt:serverTimestamp(),lastLogin:serverTimestamp()};
+   const profile={uid,username:username.trim(),normalizedUsername:normalized,avatar:'default',selectedCharacter:CHARS[S.char][0],selectedPower:S.power,controlPrefs:S.controlPrefs,wins:0,losses:0,totalMatches:0,bestScore:0,createdAt:serverTimestamp(),lastLogin:serverTimestamp()};
    await set(ref(database,`users/${uid}`),profile);
    this.user=credential.user;this.profile=profile;this.startPresence();return credential;
   }catch(error){
@@ -163,6 +192,7 @@ class OnlineService{
   const snap=await get(ref(database,`users/${this.user.uid}`));
   this.profile=snap.val();
   if(this.profile){
+   if(this.profile.controlPrefs){S.controlPrefs=normalizeControlPrefs(this.profile.controlPrefs);SaveManager.save();applyControlPrefs()}
    const normalized=this.profile.normalizedUsername;
    if(this.validUsername(normalized)){
     const nameRef=ref(database,`usernames/${normalized}`);
@@ -180,10 +210,10 @@ class OnlineService{
   const uid=auth.currentUser.uid,p=ref(database,`onlinePlayers/${uid}`),connected=ref(database,'.info/connected');
   this.presenceUnsubscribe=onValue(connected,s=>{
    if(s.val()===true){
+    setConnectionStatus(true);
     onDisconnect(p).remove().then(()=>set(p,{username:this.profile?.username||'Player',status:this.roomId&&this.roomId!=='searching'?'in_match':this.roomId==='searching'?'searching':'online',roomId:this.roomId==='searching'?null:this.roomId||null,lastSeen:serverTimestamp()})).catch(()=>setConnectionStatus(false));
    }else{setConnectionStatus(false)}
   },()=>setConnectionStatus(false));
-  setConnectionStatus(true);
  }
  async updatePresence(status,roomId=null){
   if(!this.user)return;
@@ -483,7 +513,7 @@ class GameEngine{
  }
  update(dt){
   this.shake=Math.max(0,this.shake-dt*40);
-  this.parts=this.parts.filter(q=>(q.life-=dt)>0);for(const q of this.parts){q.vy+=600*dt;q.x+=q.vx*dt;q.y+=q.vy*dt}
+  for(let i=this.parts.length-1;i>=0;i--){const q=this.parts[i];q.life-=dt;if(q.life<=0){this.parts.splice(i,1);continue}q.vy+=600*dt;q.x+=q.vx*dt;q.y+=q.vy*dt}
   if(this.over)return;
   if(this.replay){const r=this.replay;r.i+=dt*27;if(r.i>=r.f.length||this.p[0].in.kick&&r.i>8){this.replay=null;this.kickoff()}return}
   if(this.freeze>0){
@@ -510,7 +540,9 @@ class GameEngine{
   }
   b.fire=Math.max(0,b.fire-dt);if(b.giant&&(b.giant-=dt)<=0){b.giant=0;b.r=18}
   b.trail.push([b.x,b.y]);if(b.trail.length>10)b.trail.shift();
-  this.tape.push({b:{...b,trail:b.trail.slice()},p:this.p.map(({c,in:_,...q})=>({...q}))});if(this.tape.length>90)this.tape.shift();
+  if(this.mode!=='demo'&&this.mode!=='training'&&this.mode!=='online'){
+   this.tape.push({b:{...b,trail:b.trail.slice()},p:this.p.map(({c,in:_,...q})=>({...q}))});if(this.tape.length>90)this.tape.shift();
+  }
   if(P){P.t+=dt;if(Math.abs(b.vx)>100)P.k+=dt;if(P.k>3||P.t>7||P.k&&(b.x-W/2)*this.p[P.shooter].face<0)this.endPen(false);return}
   // a ball resting on a head gets rolled off
   this.idle=Math.hypot(b.vx,b.vy)<60&&b.y<GY-60?(this.idle||0)+dt:0;if(this.idle>.6)b.vx=rnd(150,250)*(b.x<W/2?1:-1);
@@ -624,9 +656,10 @@ class UIManager{
 }
 
 const cv=document.getElementById('c'),ctx=cv.getContext('2d'),R=new StadiumRenderer(ctx),ui=new UIManager();
-let M,paused=false,run=null,clock=0,last=0;
+let M,paused=false,run=null,clock=0,last=0,rafId=0,networkConnected=false,networkWritePending=false;
 const keys={},touch={};
 function setConnectionStatus(connected){
+ networkConnected=connected;
  const el=document.getElementById('connection'),dot=el?.querySelector('.status-dot'),text=document.getElementById('connectionText');
  if(el)el.style.display='block';if(dot)dot.style.background=connected?'#44d17a':'#ff5964';if(text)text.textContent=connected?'Online':'Connection lost';
 }
@@ -674,6 +707,47 @@ const demo=()=>{M=new GameEngine({mode:'demo',level:'hard',time:Infinity})};
 const back=()=>['‹ Back',main];
 const pick=(label,key,values,again)=>[label,...values.map(([v,n])=>[n,()=>{S[key]=v;SaveManager.save();applyPad();again()},S[key]===v?'sel':''])];
 function applyPad(){document.body.classList.toggle('pad',S.pad==='on'||S.pad==='auto'&&matchMedia('(pointer:coarse)').matches)}
+function applyControlPrefs(){
+ S.controlPrefs=normalizeControlPrefs(S.controlPrefs);
+ for(const button of document.querySelectorAll('[data-control]')){
+  const pos=S.controlPrefs.positions[button.dataset.control];
+  button.style.left=pos.x+'%';button.style.top=pos.y+'%';
+  button.style.width=S.controlPrefs.size+'px';button.style.height=S.controlPrefs.size+'px';
+  button.style.opacity=S.controlPrefs.opacity;
+ }
+}
+async function saveControlPrefs(sync){
+ S.controlPrefs=normalizeControlPrefs(S.controlPrefs);SaveManager.save();applyControlPrefs();
+ if(sync&&online.user){
+  await update(ref(database,`users/${online.user.uid}`),{controlPrefs:S.controlPrefs});
+  online.profile.controlPrefs=S.controlPrefs;
+ }
+}
+function customControls(){
+ const starting=JSON.stringify(S.controlPrefs);
+ document.body.classList.add('custom-controls');applyControlPrefs();
+ ui.show('<h2>Custom Controls</h2>',[],box=>{
+  const help=document.createElement('p');help.textContent='Drag the on-screen buttons to arrange your HUD. Adjust size and transparency below.';box.appendChild(help);
+  const addSlider=(title,key,min,max,step,format)=>{
+   const line=document.createElement('label');line.className='editor-label';line.append(document.createTextNode(title));
+   const input=document.createElement('input');input.className='editor-range';input.type='range';input.min=min;input.max=max;input.step=step;input.value=S.controlPrefs[key];
+   const value=document.createElement('span');value.textContent=format(Number(input.value));
+   input.oninput=()=>{S.controlPrefs[key]=Number(input.value);value.textContent=format(S.controlPrefs[key]);applyControlPrefs()};
+   line.append(input,value);box.appendChild(line);
+  };
+  addSlider('Button size','size',52,110,2,v=>`${v}px`);
+  addSlider('Button opacity','opacity',.35,1,.05,v=>`${Math.round(v*100)}%`);
+  const row=document.createElement('div');row.className='row';
+  const save=document.createElement('button');save.textContent=online.user?'Save layout':'Save on this device';save.onclick=async()=>{
+   save.disabled=true;
+   try{await saveControlPrefs(true);document.body.classList.remove('custom-controls');settings()}
+   catch(e){alert(`Saved on this device, but cloud sync failed: ${e.message}`);save.disabled=false}
+  };
+  const reset=document.createElement('button');reset.textContent='Reset layout';reset.onclick=()=>{S.controlPrefs=normalizeControlPrefs(CONTROL_DEFAULTS);customControls()};
+  const cancel=document.createElement('button');cancel.textContent='Cancel';cancel.onclick=()=>{S.controlPrefs=normalizeControlPrefs(JSON.parse(starting));applyControlPrefs();document.body.classList.remove('custom-controls');settings()};
+  row.append(save,reset,cancel);box.appendChild(row);
+ });
+}
 function friends(){ui.show('<h2>Play with Friends</h2>',[[['Create private room',()=>createRoom(),'big']],[['Join private room',joinRoom,'big']],[back()]])}
 async function createRoom(){
  if(!online.user){authScreen();return}
@@ -733,12 +807,12 @@ function main(){
  online.stopRoomListener();
  if(onlineRoomListener){off(onlineRoomListener.ref,'value',onlineRoomListener.handler);onlineRoomListener=null}
  networkReady=false;
- document.body.classList.remove('play','online');run=null;paused=false;if(!M||M.mode!=='demo')demo();
+ document.body.classList.remove('play','online','custom-controls');run=null;paused=false;if(!M||M.mode!=='demo')demo();
  const account=online.profile?`<div>Signed in as <strong>${escapeHtml(online.profile.username)}</strong></div>`:'<div class="network-off">Offline bot mode</div>';
  ui.show('<h1>HEAD FOOTBALL<br>ARENA</h1>'+account,[
   [['▶ Quick match',()=>{if(!online.user)return authScreen();quickLobby()},'big']],
   [['PLAY WITH FRIENDS',friends],['CREATE ROOM',()=>createRoom()],['JOIN ROOM',joinRoom],['PLAY AGAINST BOT',()=>begin('quick')]],
-  [['Game modes',modes],['Characters',characters],['Powers',powers],['Stadiums',stadiums]],
+  [['Game modes',modes],['Characters',characters],['Powers',powers],['Stadiums',stadiums],['Install app',()=>location.assign('./download.html')]],
   [['Profile',profile],['Settings',settings],['Statistics',statistics]],
   ...(online.user?[[['Logout',()=>online.logout().then(authScreen)]]]:[])
  ]);
@@ -759,13 +833,15 @@ function stadiums(){ui.show('<h2>Stadiums</h2>',[STADIUMS.map((s,i)=>[s[0],()=>{
 function settings(){
  const steps=[[0,'Off'],[.4,'Low'],[.7,'Medium'],[1,'High']];
  ui.show('<h2>Settings</h2>',[pick('Sound ','sfxOn',[[true,'On'],[false,'Off']],settings),pick('Volume ','sound',steps,settings),pick('Music ','musicOn',[[true,'On'],[false,'Off']],settings),pick('Music volume ','music',steps,settings),pick('Graphics ','quality',[['high','High'],['low','Low']],settings),pick('Difficulty ','diff',Object.keys(LEVELS).map(k=>[k,k[0].toUpperCase()+k.slice(1)]),settings),pick('Match ','time',[[45,'45 s'],[60,'60 s'],[90,'90 s'],[120,'2 min']],settings),pick('Touch controls ','pad',[['auto','Auto'],['on','On'],['off','Off']],settings),
+  [['Custom Controls',customControls]],
   ['Keys: A/D or arrows move, W/↑ jump, Space kick (hold jump to lob), E power, P pause'],[['Fullscreen',()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.()}],back()]]);
 }
 function statistics(){const s=S.stats;ui.show('<h2>Statistics</h2>',Object.entries({'Matches':s.played,'Wins':s.wins,'Losses':s.losses,'Draws':s.draws,'Goals':s.goals,'Shots':s.shots,'Powers used':s.powers,'Best survival streak':s.survival,'Trophies':s.cups}).map(([k,v])=>[k+': '+v]).concat([[back()]]))}
 function begin(mode){run={mode,round:0,points:0};next()}
-let onlineRoomListener=null,networkSide=0,networkLast=0,networkReady=false;
+let onlineRoomListener=null,networkSide=0,networkLast=0,networkReady=false,remotePlayerTargets=[null,null],remoteBallTarget=null;
 async function beginOnline(roomId){
  networkReady=false;
+ remotePlayerTargets=[null,null];remoteBallTarget=null;
  const roomSnapshot=await get(ref(database,`rooms/${roomId}`)),room=roomSnapshot.val();
  if(!room)throw new Error('Room is no longer available');
  networkSide=online.user?.uid===room.hostId?0:1;
@@ -777,14 +853,11 @@ async function beginOnline(roomId){
  const rr=ref(database,`rooms/${roomId}/gameState`);
  const handler=s=>{
   const state=s.val();if(!state)return;
-  if(networkSide===1&&state.ball){
-   Object.assign(M.ball,state.ball);
-   M.ball.giant=0;M.ball.r=state.ball.r||18;
-  }
+  if(networkSide===1&&state.ball)remoteBallTarget=state.ball;
   if(networkSide===1&&state.score){M.score=[state.score[0]||0,state.score[1]||0];if(typeof state.time==='number')M.time=state.time}
   if(state.players){
    Object.entries(state.players).forEach(([side,v])=>{
-    const p=M.p[Number(side)];if(p&&Number(side)!==networkSide)Object.assign(p,v);
+    if(Number(side)!==networkSide)remotePlayerTargets[Number(side)]=v;
    });
   }
  };
@@ -792,7 +865,7 @@ async function beginOnline(roomId){
 }
 function overOnline(m){if(m.result==='win'||m.result==='lose'||m.result==='draw'){
  document.body.classList.remove('play','online');
- ui.show('<h1>Match Complete</h1>',[[['Score '+m.score[0]+' - '+m.score[1]],[['Main menu',main]]]]);
+ ui.show('<h1>Match Complete</h1>',[[`Final score: ${m.score[0]} - ${m.score[1]}`],[['Main menu',main,'big']]]);
 }}
 function next(){
  audio.init();const{mode,round}=run,order=['easy','normal','hard','expert'];
@@ -830,52 +903,79 @@ function hud(){
  const text=M.replay?'':M.msg||(M.freeze>0&&!M.pen?Math.ceil(M.freeze):'');
  if(text){g.save();g.textAlign='center';g.translate(W/2,220);const k=1+Math.sin(clock*10)*.06;g.scale(k,k);g.font='italic bold 90px sans-serif';g.lineWidth=12;g.strokeStyle='#8a2c00';g.strokeText(text,0,0);g.fillStyle='#ffd83d';g.fillText(text,0,0);g.restore()}
 }
+let arenaCache={key:'',canvas:null};
+function drawArena(){
+ const key=`${S.stadium}:${S.quality}`;
+ if(arenaCache.key!==key){
+  const canvas=document.createElement('canvas');canvas.width=W;canvas.height=H;
+  const renderer=new StadiumRenderer(canvas.getContext('2d'));
+  renderer.stadium(S.stadium,clock,false);renderer.goals();
+  arenaCache={key,canvas};
+ }
+ ctx.drawImage(arenaCache.canvas,0,0);
+}
 function human(){
  const k=(...c)=>c.some(x=>keys[x]);
  const side=document.body.classList.contains('online')?networkSide:0;
  M.p[side].in={l:k('KeyA','ArrowLeft')||touch.l,r:k('KeyD','ArrowRight')||touch.r,jump:k('KeyW','ArrowUp')||touch.jump,kick:k('Space','Enter')||touch.kick,power:k('KeyE','ShiftRight')||touch.power};
 }
 function frame(now){
+ rafId=0;
  const dt=Math.min(.033,(now-last)/1000||0);last=now;
  if(!paused){clock+=dt;if(!M.ai[0])human();M.update(dt)}
- if(document.body.classList.contains('online')&&networkReady&&online.roomId&&online.roomId!=='searching'&&now-networkLast>70){
+ if(document.body.classList.contains('online')&&networkReady&&networkConnected&&!networkWritePending&&online.roomId&&online.roomId!=='searching'&&now-networkLast>=100){
   networkLast=now;
   const p=M.p[networkSide];
   const state={};
   state[`players/${networkSide}`]={x:p.x,y:p.y,vx:p.vx,vy:p.vy,kickT:p.kickT,hidden:p.hidden,shield:p.shield,sjump:p.sjump,speed:p.speed};
   if(networkSide===0){state.ball={x:M.ball.x,y:M.ball.y,vx:M.ball.vx,vy:M.ball.vy,r:M.ball.r};state.score=M.score;state.time=M.time;state.status='playing'}
-  update(ref(database,`rooms/${online.roomId}/gameState`),state).catch(()=>setConnectionStatus(false));
+  networkWritePending=true;
+  update(ref(database,`rooms/${online.roomId}/gameState`),state).catch(()=>setConnectionStatus(false)).finally(()=>{networkWritePending=false});
+ }
+ if(document.body.classList.contains('online')&&networkReady){
+  const blend=1-Math.exp(-dt*16);
+  for(let side=0;side<2;side++){
+   const target=remotePlayerTargets[side];if(!target||side===networkSide)continue;
+   const p=M.p[side];p.x+=(target.x-p.x)*blend;p.y+=(target.y-p.y)*blend;p.vx=target.vx;p.vy=target.vy;
+   p.kickT=target.kickT;p.hidden=target.hidden;p.shield=target.shield;p.sjump=target.sjump;p.speed=target.speed;
+  }
+  if(networkSide===1&&remoteBallTarget){
+   const b=M.ball,t=remoteBallTarget;b.x+=(t.x-b.x)*blend;b.y+=(t.y-b.y)*blend;b.vx=t.vx;b.vy=t.vy;b.r=t.r||18;
+  }
  }
  ctx.save();if(M.shake&&!paused)ctx.translate(rnd(-M.shake,M.shake)/2,rnd(-M.shake,M.shake)/2);
- R.stadium(S.stadium,clock,M.msg==='GOAL!'||M.over);R.goals();const f=M.replay&&M.replay.f[M.replay.i|0],ball=f?f.b:M.ball;
+ drawArena();const f=M.replay&&M.replay.f[M.replay.i|0],ball=f?f.b:M.ball;
  M.p.forEach((p,i)=>R.char(f?{...p,...f.p[i],mood:0}:p,clock,ball));R.ball(ball);
  if(f){ctx.fillStyle='#000';ctx.fillRect(-20,-20,W+40,100);ctx.fillRect(-20,H-40,W+40,60);ctx.fillStyle='#fff';ctx.font='bold 26px sans-serif';ctx.textAlign='center';ctx.fillText('SLOW-MOTION REPLAY (kick to skip)',W/2,H-12)}
  for(const q of M.parts){ctx.globalAlpha=Math.min(1,q.life);R.round(q.x,q.y,4,q.color)}ctx.globalAlpha=1;ctx.restore();
- hud();requestAnimationFrame(frame);
+ hud();if(!document.hidden)rafId=requestAnimationFrame(frame);
 }
-const joystick=document.getElementById('joystick'),stick=document.getElementById('stick');
-function moveStick(e){
- const r=joystick.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
- let dx=e.clientX-cx,dy=e.clientY-cy,max=r.width*.32,len=Math.hypot(dx,dy);
- if(len>max){dx=dx/len*max;dy=dy/len*max}
- if(len<12){dx=dy=0}
- stick.style.transform=`translate(${dx}px,${dy}px)`;
- touch.l=dx<-18;touch.r=dx>18;
+let draggedControl=null;
+for(const b of document.querySelectorAll('#touch-controls button')){
+ b.addEventListener('pointerdown',e=>{
+  if(!document.body.classList.contains('custom-controls'))return;
+  e.preventDefault();draggedControl=b;b.setPointerCapture(e.pointerId);
+ });
+ b.addEventListener('pointermove',e=>{
+  if(draggedControl!==b)return;
+  e.preventDefault();
+  const pos=S.controlPrefs.positions[b.dataset.control],w=b.offsetWidth,h=b.offsetHeight;
+  pos.x=clamp((e.clientX-w/2)/innerWidth*100,0,92);pos.y=clamp((e.clientY-h/2)/innerHeight*100,0,88);
+  applyControlPrefs();
+ });
+ for(const n of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(n,()=>{if(draggedControl===b)draggedControl=null});
 }
-joystick.addEventListener('pointerdown',e=>{e.preventDefault();joystick.setPointerCapture(e.pointerId);moveStick(e)});
-joystick.addEventListener('pointermove',e=>{if(joystick.hasPointerCapture(e.pointerId))moveStick(e)});
-for(const n of['pointerup','pointercancel','lostpointercapture'])joystick.addEventListener(n,e=>{e.preventDefault();touch.l=false;touch.r=false;stick.style.transform='';try{joystick.releasePointerCapture(e.pointerId)}catch(_){}});
 
 addEventListener('keydown',e=>{audio.init();if(e.code==='KeyP'||e.code==='Escape'){if(!e.repeat)pause();return}if(document.body.classList.contains('play')&&!paused){e.preventDefault();keys[e.code]=true}});
 addEventListener('keyup',e=>{keys[e.code]=false;if(e.code==='Space'&&document.body.classList.contains('play'))e.preventDefault()});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false;if(!paused)pause()});
 addEventListener('pointerdown',()=>audio.init());
 for(const b of document.querySelectorAll('.touch button')){
- b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);touch[b.dataset.k]=true});
+ b.addEventListener('pointerdown',e=>{if(document.body.classList.contains('custom-controls'))return;e.preventDefault();b.setPointerCapture(e.pointerId);touch[b.dataset.k]=true});
  for(const n of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(n,()=>touch[b.dataset.k]=false);
 }
 document.getElementById('pz').onclick=pause;
-applyPad();
+applyPad();applyControlPrefs();
 if(matchMedia('(pointer:coarse)').matches&&screen.orientation?.lock){
  screen.orientation.lock('landscape').catch(()=>{});
 }
@@ -890,5 +990,10 @@ if(firebaseReady&&auth){
 }else{
  setConnectionStatus(false);offlineMode();
 }
-requestAnimationFrame(frame);
+if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(error=>console.warn('Offline app setup unavailable',error));
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden){if(rafId){cancelAnimationFrame(rafId);rafId=0}for(const k in keys)keys[k]=false}
+ else if(!rafId){last=performance.now();rafId=requestAnimationFrame(frame)}
+});
+rafId=requestAnimationFrame(frame);
 </script></body></html>
